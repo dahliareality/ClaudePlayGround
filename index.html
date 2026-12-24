@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Holm</title>
+  <meta name="description" content="A small island with a lighthouse, a keeper and a dog. Nothing about it is stored anywhere.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230a1620'/><path d='M13 28l1.5-16h3L19 28z' fill='%23dfe8e6'/><path d='M13 8h6v4h-6z' fill='%23f3c268'/><path d='M12 8l4-4 4 4z' fill='%23dfe8e6'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <canvas id="plate" role="img" aria-label="An engraving of the island as it is at this moment"></canvas>
+    <p id="no-plate" hidden>The picture needs WebGL 2, which this browser doesn’t have. The island carries on regardless; the log is below.</p>
+
+    <section class="hours" aria-label="Time">
+      <div class="strip">
+        <svg id="strip" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <input id="minute" type="range" min="0" max="1439" step="1" aria-label="Time of day">
+      </div>
+      <div class="controls">
+        <output id="time" for="minute"></output>
+        <div class="days">
+          <button id="back" type="button" aria-label="The day before">←</button>
+          <input id="date" type="date" min="1800-01-01" max="2400-12-31" aria-label="Date">
+          <button id="on" type="button" aria-label="The day after">→</button>
+        </div>
+        <button id="now" type="button">Now</button>
+        <button id="fast" type="button" aria-pressed="false">Let time run</button>
+        <button id="sound" type="button" aria-pressed="false">Sound</button>
+      </div>
+    </section>
+
+    <div class="page">
+      <article aria-live="polite">
+        <p id="doing"></p>
+        <h1 id="heading"></h1>
+        <p id="unwritten" hidden></p>
+        <div id="entry"></div>
+      </article>
+      <aside>
+        <dl id="readings"></dl>
+        <h2>Washed ashore lately</h2>
+        <ul id="sill"></ul>
+      </aside>
+    </div>
+
+    <footer>
+      <p>Holm isn’t recorded anywhere. Every visit works it out again from the time, and it always comes out the same. <a href="https://github.com/dahliareality/ClaudePlayGround">How that works</a></p>
+    </footer>
+  </main>
+
+  <script src="src/almanac.js"></script>
+  <script src="src/weather.js"></script>
+  <script src="src/world.js"></script>
+  <script src="src/log.js"></script>
+  <script src="src/plate.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

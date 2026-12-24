@@ -1,0 +1,12 @@
+{
+  "name": "holm",
+  "version": "1.0.0",
+  "description": "An island that is a pure function of time.",
+  "private": true,
+  "bin": { "holm": "bin/holm.js" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "log": "node bin/holm.js"
+  },
+  "engines": { "node": ">=18" }
+}
