@@ -202,7 +202,7 @@
     return null;
   }
 
-  function logEntry(day) {
+  function logEntry(day, bottle = null) {
     const keeper = keeperOf(day), dog = dogOf(day);
     if (dog && day === dog.leaves) return { day, sentences: [dogLine(day)] };
 
@@ -216,6 +216,7 @@
     lines.push(boatLine(day));
     const post = letter(day);
     if (post) lines.push(`Letter. ${post}`);
+    lines.push(...Holm.bottleLines(day, bottle));
 
     // The rest competes for what is left of the page.
     const rest = [dogLine(day), find(day) && foundLine(day), projectStep(day), nightLine(day), natureLine(day), workLine(day)].filter(Boolean);

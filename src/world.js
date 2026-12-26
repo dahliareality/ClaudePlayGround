@@ -257,10 +257,10 @@
 
   // The windowsill has no memory of its own. To see what is on it, walk back
   // through the days and pick everything up again.
-  function windowsill(day, room = 5) {
+  function windowsill(day, bottle = null, room = 5) {
     const items = [];
     for (let d = day; d > day - 150 && items.length < room; d--) {
-      const what = find(d);
+      const what = bottle?.day === d ? 'a bottle, and the note that was in it' : find(d);
       if (what && !items.some((i) => i.what === what)) items.push({ what, day: d });
     }
     return items;

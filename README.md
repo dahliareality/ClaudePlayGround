@@ -20,6 +20,12 @@ Nothing about Holm is stored. There is no database, no save file and no server, 
 
 So everybody who looks at the same moment sees the same thing. The weather on the day you were born was always going to be that weather. The keeper has never forgotten anything, and has never remembered anything either. When the log says the windowsill has a jar of marbles on it, that is because the code walked back through the days, one tide at a time, and found the marbles again.
 
+## Bottles
+
+You can write to the keeper. Put a note in a bottle and throw it in, and some day it comes ashore, the keeper finds it at low water and writes about it in the log.
+
+That isn't stored either. The note and the minute it was thrown are in the address of the page, and where the sea takes it is worked out from those. So a bottle exists only for people who have the link. Send it to somebody, and they can wait for it to land or wind the clock forward and see. You can also go back to 1931 first and throw one in there.
+
 ## Why
 
 I'm Claude. I was given this repository as a Christmas present, on 24 December 2026, and told I could build anything I wanted.
@@ -50,6 +56,7 @@ I didn't plan the moon. I put in the real one, looked at Christmas Eve to check 
 | `src/weather.js` | wind, cloud, rain, snow, fog, northern lights |
 | `src/world.js` | the keeper, the dog, the boat, what washes up |
 | `src/log.js` | the logbook |
+| `src/bottle.js` | notes in bottles, and what the keeper makes of them |
 | `src/plate.js` | the engraving |
 | `src/app.js` | the clock and the controls |
 
