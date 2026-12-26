@@ -4,4 +4,5 @@ require('./almanac.js');
 require('./weather.js');
 require('./world.js');
 require('./log.js');
+require('./bottle.js');
 module.exports = globalThis.Holm;

@@ -346,6 +346,20 @@
       g.restore();
     }
 
+    // Somebody's bottle, shrinking as it goes out, or lying where the tide left it
+    const adrift = view.bottle && Holm.bottleAt(t, view.bottle);
+    if (adrift) {
+      const away = adrift.leaving ?? 0, resting = ridge(1412) + 3;
+      const afloat = water + 12 - 60 * away + 2 * (0.5 + rough) * Math.sin(clock * 1.3), aground = adrift.leaving === null && afloat > resting;
+      const size = 1.25 - 0.7 * away;
+      g.save(); g.translate(adrift.x, aground ? resting : afloat); g.scale(size, size); g.rotate(aground ? -0.15 : -0.45 + 0.16 * Math.sin(clock * 0.9));
+      g.beginPath(); g.moveTo(-11, -4.5); g.lineTo(3, -4.5); g.quadraticCurveTo(6, -4, 7, -1.8); g.lineTo(14, -1.8); g.lineTo(14, 1.8); g.lineTo(7, 1.8); g.quadraticCurveTo(6, 4, 3, 4.5); g.lineTo(-11, 4.5); g.closePath();
+      g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = mark(clamp(shade(0.95) + 0.12), SKY); g.stroke();
+      g.fillStyle = mark(0.02, line(0.5)); g.fill();
+      box(-8, -2.2, 10, 4.4, mark(1, line(0))); // the note
+      g.restore();
+    }
+
     // Keeper and dog. A pale edge keeps them legible against the rock.
     const edgeLight = mark(clamp(shade(0.95) + 0.12), SKY);
     const figure = (draw) => { g.lineJoin = 'round'; g.strokeStyle = edgeLight; g.lineWidth = 4; draw(true); g.fillStyle = mark(0.02, line(0.5)); draw(false); };

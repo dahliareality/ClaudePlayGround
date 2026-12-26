@@ -38,6 +38,22 @@
         <p id="unwritten" hidden></p>
         <div id="entry"></div>
       </article>
+      <section class="bottle" aria-labelledby="bottle-heading">
+        <h2 id="bottle-heading">Put a note in a bottle</h2>
+        <form id="throw">
+          <textarea id="note" rows="2" maxlength="140" aria-labelledby="bottle-heading" aria-describedby="bottle-help"></textarea>
+          <button id="throw-in" type="submit">Throw it in</button>
+          <p id="bottle-help">It will come ashore one day, and the keeper will read it and write it in the log. The note is kept in this page’s address and nowhere else, so anyone you give the link to can read it.</p>
+        </form>
+        <div id="adrift" hidden>
+          <p id="bottle-state" role="status"></p>
+          <div class="choices">
+          <button id="follow" type="button"></button>
+          <button id="copy" type="button">Copy the link</button>
+          <button id="forget" type="button">Throw another</button>
+          </div>
+        </div>
+      </section>
       <aside>
         <dl id="readings"></dl>
         <h2>Washed ashore lately</h2>
@@ -54,6 +70,7 @@
   <script src="src/weather.js"></script>
   <script src="src/world.js"></script>
   <script src="src/log.js"></script>
+  <script src="src/bottle.js"></script>
   <script src="src/plate.js"></script>
   <script src="src/app.js"></script>
 </body>

@@ -81,7 +81,22 @@ h1 { margin: 0 0 .6rem; font-size: 1.45rem; font-weight: 600; line-height: 1.25;
 #unwritten { margin: 0 0 1.8rem; color: var(--faint); font-style: italic; }
 #entry h2 { font-size: 1.0625rem; font-weight: 600; margin: 0 0 .3rem; }
 
+#entry p { overflow-wrap: anywhere; }
+
+.bottle { max-width: 34rem; }
+.bottle h2 { margin: 0 0 .5rem; font-size: 1.0625rem; font-weight: 600; }
+.bottle p { margin: .5rem 0; color: var(--faint); font-size: .97rem; text-wrap: pretty; }
+.bottle #bottle-state { margin-top: 0; color: var(--ink); overflow-wrap: anywhere; }
+#throw-in, .choices { margin-left: -.55rem; }
+.choices { display: flex; flex-wrap: wrap; gap: 0 .7rem; }
+.bottle button { text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: .3em; }
+textarea {
+  display: block; width: 100%; margin-bottom: .3rem; padding: .6rem .75rem; resize: vertical;
+  font: inherit; color: inherit; background: none; border: 1px solid var(--faint); border-radius: 3px;
+}
+
 aside { font-size: .97rem; }
+@media (min-width: 761px) { aside { grid-column: 2; grid-row: 1 / span 2; } .page { grid-template-rows: auto 1fr; } }
 dl { display: grid; grid-template-columns: auto 1fr; gap: .28rem 1.1rem; margin: 0 0 1.8rem; }
 dt { color: var(--faint); }
 dd { margin: 0; }

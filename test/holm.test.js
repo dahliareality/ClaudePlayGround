@@ -93,6 +93,35 @@ test('dogs arrive by boat, live long, and are missed for a while', () => {
   assert.notEqual(Holm.dogOf(leaves + 3 * 365), null);
 });
 
+// ---- Bottles --------------------------------------------------------------------
+
+test('a bottle comes ashore, is found once, and reads the same every time', () => {
+  for (let i = 0; i < 300; i++) {
+    const thrown = at(dayFrom(1950, 1, 1) + i * 97, (i * 37) % 1440), note = `note number ${i}.`;
+    const b = Holm.bottle(note, thrown), days = b.day - Holm.dayOf(thrown);
+    assert.deepEqual(Holm.bottle(note, thrown + 20000), b, 'the seconds don’t matter');
+    assert.ok(days >= 6 && days < 200, `${days} days`);
+    assert.equal(Holm.keeper(b.lands).place, 'shore', Holm.dateName(b.day));
+    const written = (day) => Holm.logEntry(day, b).sentences.join(' ').includes(note);
+    assert.deepEqual([b.day - 1, b.day, b.day + 1].map(written), [false, true, false]);
+    assert.ok(Holm.windowsill(b.day, b).some((x) => x.what.includes('and the note')));
+    assert.ok(Holm.bottleAt(b.lands - HOUR / 2, b) && !Holm.bottleAt(b.lands, b), 'there until it is picked up');
+  }
+});
+
+test('a bottle changes nothing except the day it is found', () => {
+  const b = Holm.bottle('hello', at(dayFrom(2026, 12, 26), 600));
+  for (let day = b.day - 120; day < b.day + 120; day++) if (day !== b.day) assert.deepEqual(Holm.logEntry(day, b), Holm.logEntry(day));
+});
+
+test('notes are one tidy line, and may be blank', () => {
+  const t = at(dayFrom(2026, 12, 26), 600), note = (s) => Holm.bottle(s, t).note;
+  assert.equal(note('  two\n\nlines\t\u202Eand a trick '), 'two lines and a trick');
+  assert.equal(note('🐕'.repeat(200)), '🐕'.repeat(140));
+  const blank = Holm.bottle('   ', t);
+  assert.match(Holm.logEntry(blank.day, blank).sentences.join(' '), /nothing on the paper/);
+});
+
 test('chance is even-handed', () => {
   let sum = 0; for (let i = 0; i < 20000; i++) sum += Holm.chance('coin', i);
   assert.ok(Math.abs(sum / 20000 - 0.5) < 0.01);

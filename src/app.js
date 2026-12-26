@@ -22,20 +22,50 @@
   }
 
   // The address holds the moment, which is all there is to save.
-  let writing;
+  let writing, bottle = null;
+  const stamp = (t) => `${isoDate(dayOf(t))}T${clock(t)}`;
+  function address() {
+    const parts = live ? [] : [stamp(moment())];
+    // The date goes last: a chat program may drop a full stop from the end of a link,
+    // and a bottle with a different note in it would come ashore on a different day.
+    if (bottle) parts.push(`note=${encodeURIComponent(bottle.note)}`, `thrown=${stamp(bottle.thrown)}`);
+    return location.pathname + location.search + (parts.length ? '#' + parts.join('&') : '');
+  }
   function remember() {
     clearTimeout(writing);
-    writing = setTimeout(() => {
-      const t = moment();
-      history.replaceState(null, '', live ? location.pathname + location.search : `#${isoDate(dayOf(t))}T${clock(t)}`);
-    }, 250);
+    writing = setTimeout(() => history.replaceState(null, '', address()), 250);
   }
 
+  function readMoment(text) {
+    const m = /^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?$/.exec(text ?? '');
+    return m && at(dayFrom(+m[1], +m[2], +m[3]), m[4] ? +m[4] * 60 + +m[5] : 720);
+  }
   function readAddress() {
-    const m = /^#(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?$/.exec(location.hash);
-    if (!m) return false;
-    go(at(dayFrom(+m[1], +m[2], +m[3]), m[4] ? +m[4] * 60 + +m[5] : 720));
-    return true;
+    const parts = location.hash.slice(1).split('&'), t = readMoment(parts[0]);
+    const given = new URLSearchParams(parts.join('&')), thrown = readMoment(given.get('thrown'));
+    setBottle(thrown !== null && throwable(thrown) ? Holm.bottle(given.get('note') ?? '', thrown) : null);
+    if (t !== null) go(t);
+    else { live = true; speed = 1; refresh(); }
+  }
+
+  // ---- The bottle ---------------------------------------------------------
+
+  // It needs some calendar left to come ashore in.
+  const throwable = (t) => t >= at(EARLIEST, 0) && t < at(LATEST - 365, 0);
+  function setBottle(b) {
+    bottle = b;
+    shownDay = undefined; // it may change the page that is showing
+    $('throw').hidden = !!b; $('adrift').hidden = !b;
+    set('copy', 'Copy the link');
+  }
+  function showBottle(t) {
+    $('throw-in').disabled = !throwable(t);
+    if (!bottle) return;
+    const ashore = t >= bottle.lands, date = Holm.dateName(dayOf(ashore ? bottle.lands : bottle.thrown));
+    set('bottle-state', (bottle.note ? `“${bottle.note}” ` : 'A blank sheet. ')
+      + (ashore ? `It came ashore on ${date}.` : t < bottle.thrown ? `It isn’t thrown in until ${date}.` : `Thrown in on ${date}, and still at sea.`));
+    set('follow', ashore ? 'Read what the keeper wrote' : 'Follow it ashore');
+    $('follow').hidden = dayOf(t) === bottle.day && minuteOf(t) >= Holm.LOG_TIME;
   }
 
   // ---- The page -----------------------------------------------------------
@@ -57,7 +87,7 @@
     list.replaceChildren(...rows.map(([tag, text]) => Object.assign(document.createElement(tag), { textContent: text })));
   }
 
-  const entryText = (day) => Object.assign(document.createElement('p'), { textContent: Holm.logEntry(day).sentences.join(' ') });
+  const entryText = (day) => Object.assign(document.createElement('p'), { textContent: Holm.logEntry(day, bottle).sentences.join(' ') });
 
   let shownDay, shownWritten;
   function refresh() {
@@ -70,6 +100,7 @@
     $('now').disabled = live;
     $('fast').setAttribute('aria-pressed', String(speed !== 1));
     document.documentElement.classList.toggle('lamp-lit', Holm.lampLit(t));
+    showBottle(t);
 
     if (day === shownDay && written === shownWritten) return;
     if (day !== shownDay) {
@@ -87,7 +118,7 @@
       ]);
     }
     // A find is only on the windowsill once the tide has gone out that day.
-    const sill = Holm.windowsill(written ? day : day - 1);
+    const sill = Holm.windowsill(written ? day : day - 1, bottle);
     fill($('sill'), sill.length ? sill.map((i) => ['li', i.what]) : [['li', 'Nothing. A tidy sea.']]);
 
     set('heading', Holm.dateName(day));
@@ -120,6 +151,21 @@
     go(t); speed = next; remember(); refresh();
   });
   addEventListener('hashchange', readAddress);
+
+  $('throw').addEventListener('submit', (e) => {
+    e.preventDefault();
+    setBottle(Holm.bottle($('note').value, moment()));
+    $('note').value = '';
+    remember(); refresh();
+    $('follow').focus({ preventScroll: true });
+    $('plate').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); // to see it go
+  });
+  $('follow').addEventListener('click', () => go(at(bottle.day, Holm.LOG_TIME)));
+  $('forget').addEventListener('click', () => { setBottle(null); remember(); refresh(); $('note').focus(); });
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(new URL(address(), location.href).href); set('copy', 'Copied'); }
+    catch { set('copy', 'Copy it from the address bar'); }
+  });
 
   // ---- Sound: the sea, and the wind in the gallery rail --------------------
 
@@ -162,7 +208,7 @@
   if (!draw) { $('plate').hidden = true; $('no-plate').hidden = false; }
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-  if (!readAddress()) refresh();
+  readAddress();
 
   let lastFrame = 0, lastText = 0;
   function frame(now) {
@@ -173,7 +219,7 @@
     const t = moment();
     // Waves and wings follow the island's own clock, unless it is racing.
     const beat = calm.matches ? 0 : (speed === 1 ? t : Date.now()) / 1000 % 86400;
-    if (draw) draw({ t, clock: beat, still: calm.matches });
+    if (draw) draw({ t, clock: beat, still: calm.matches, bottle });
     if (now - lastText > (speed === 1 ? 500 : 60)) { lastText = now; refresh(); tuneSound(t, beat); }
   }
   requestAnimationFrame(frame);
